@@ -222,7 +222,11 @@ extension DirectoryViewModel {
 
     /// 该目录是否就是这个 URL 的父目录（判断"目标目录已经载入完了"，用于作废落空的 pending 定位）
     func isLoadedDirectory(forParentOf url: URL) -> Bool {
-        directory.standardizedFileURL.path
-            == url.deletingLastPathComponent().standardizedFileURL.path
+        let parent = url.deletingLastPathComponent()
+        if directory.standardizedFileURL.path == parent.standardizedFileURL.path {
+            return true
+        }
+        return directory.resolvingSymlinksInPath().standardizedFileURL.path
+            == parent.resolvingSymlinksInPath().standardizedFileURL.path
     }
 }

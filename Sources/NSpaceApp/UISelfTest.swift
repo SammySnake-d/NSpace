@@ -3737,6 +3737,46 @@ enum UISelfTest {
         }
         record(handledFromField && revealedFile && handledFromTable && revealedDir,
                "I-74 搜索面板 ⌘↩ 快速跳转在搜索框与结果表均生效（field=\(handledFromField)/\(revealedFile) table=\(handledFromTable)/\(revealedDir)）")
+
+        // ⑨ I-75 Info.plist 声明 public.item (Viewer/None) 以放行沙盒 App（如微信）selectFile + 同目录已载入态连续 reveal
+        let docTypes = Bundle.main.infoDictionary?["CFBundleDocumentTypes"] as? [[String: Any]] ?? []
+        let hasPublicItemViewer = docTypes.contains { entry in
+            let types = entry["LSItemContentTypes"] as? [String] ?? []
+            let role = entry["CFBundleTypeRole"] as? String
+            let rank = entry["LSHandlerRank"] as? String
+            return types.contains("public.item") && role == "Viewer" && rank == "None"
+        }
+        record(hasPublicItemViewer, "I-75 Info.plist 声明 public.item (Viewer/None) 以通过沙盒 App 定位校验")
+
+        pane.setViewMode(.list)
+        pane.navigate(to: box)
+        _ = await pollFS {
+            samePath(pane.uiTestViewCurrentDirectory, box)
+                && !pane.activeTab.model.isLoading
+                && pane.activeTab.model.items.contains { $0.name == "beta.md" }
+        }
+        let alphaURL = box.appendingPathComponent("Alpha.txt")
+        pane.reveal(beta)
+        let listSelBeta = await pollFS(10) {
+            pane.activeTab.listVC.selectedURLs.contains { samePath($0, beta) }
+        }
+        pane.reveal(alphaURL)
+        let listSelAlpha = await pollFS(10) {
+            pane.activeTab.listVC.selectedURLs.contains { samePath($0, alphaURL) }
+        }
+        pane.setViewMode(.icons)
+        try? await Task.sleep(for: .milliseconds(250))
+        window.contentView?.layoutSubtreeIfNeeded()
+        pane.reveal(beta)
+        let iconSelBeta = await pollFS(10) {
+            pane.activeTab.iconVC?.selectedURLs.contains { samePath($0, beta) } == true
+        }
+        pane.reveal(alphaURL)
+        let iconSelAlpha = await pollFS(10) {
+            pane.activeTab.iconVC?.selectedURLs.contains { samePath($0, alphaURL) } == true
+        }
+        record(listSelBeta && listSelAlpha && iconSelBeta && iconSelAlpha,
+               "I-75 同目录已载入态连续 reveal 立即选中目标文件（list=\(listSelBeta)/\(listSelAlpha) icon=\(iconSelBeta)/\(iconSelAlpha)）")
     }
 
     // MARK: 工具

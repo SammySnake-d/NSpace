@@ -670,6 +670,15 @@ final class FileIconGridViewController: NSViewController, FilePaneContent, FileP
 
     func prepareReveal(_ url: URL, rename: Bool, focus: Bool) {
         pendingReveal = (url, rename, focus)
+        if !model.isLoading, model.isLoadedDirectory(forParentOf: url) {
+            if let idx = model.itemIndex(forURL: url), indexPath(forModelIndex: idx) != nil {
+                revealPendingIfPossible()
+            } else if FileManager.default.fileExists(atPath: url.path) {
+                model.reload()
+            } else {
+                revealPendingIfPossible()
+            }
+        }
     }
 
     func takePendingReveal() -> (url: URL, rename: Bool)? {

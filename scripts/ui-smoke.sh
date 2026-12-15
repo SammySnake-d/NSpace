@@ -312,6 +312,9 @@ require_pass "I-74 重名工作区标签自动消歧且 ⇧⌘T 恢复已关闭�
 require_pass "I-74 冲突弹窗保留 M27 四钮并新增跳过与重命名"
 require_pass "I-74 列表视图支持横向滚动且批量重命名支持撤销"
 require_pass "I-74 搜索面板 ⌘↩ 快速跳转在搜索框与结果表均生效"
+# I-75 沙盒 App（微信等）selectFile public.item 声明 + 同目录已载入态连续 reveal 立即选中
+require_pass "I-75 Info.plist 声明 public.item (Viewer/None) 以通过沙盒 App 定位校验"
+require_pass "I-75 同目录已载入态连续 reveal 立即选中目标文件"
 
 echo "==== M17 断言校验完毕 (exit=$CODE) ===="
 # 测试沙箱铁律收尾（I-46 / M28 / I-47）：清理 UITEST 隔离态，绝不留测试残留在用户真实域

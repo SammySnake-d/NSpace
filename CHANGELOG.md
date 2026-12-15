@@ -2,6 +2,18 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。0.y.z 为开发期版本：每完成一个里程碑 bump minor 并打 git tag。
 
+## [0.20.2] - 2026-12-15
+
+### 修复：放行沙盒应用（如微信）的「在访达中显示」定位与同目录连续定位边界
+
+- **修复沙盒应用调用 `NSWorkspace.selectFile(_:inFileViewerRootedAtPath:)` 失败（`-10820 kLSAppDoesNotClaimTypeErr`）**：
+  - 在 `Support/Info.plist` 追加 `public.item` 类型声明（`CFBundleTypeRole = Viewer`、`LSHandlerRank = None`），使开启 App Sandbox 的第三方应用在全局 `NSFileViewer = com.nspace.NSpace` 下定位任意文件类型都能通过 LaunchServices 校验，同时不抢占系统默认打开程序、不污染右键「打开方式」列表。
+- **修复同目录连续定位、包目录与隐藏点文件边界**：
+  - `FileListViewController.prepareReveal` 与 `FileIconGridViewController.prepareReveal` 在父目录已载入完成时立即选中目标（新落地文件尚未刷新则触发重载）。
+  - `DirectoryViewModel.isLoadedDirectory(forParentOf:)` 兼容符号链接路径归一化比对；`AppDelegate.openFileURLs` 通过 `lstat` 与 `isPackageKey` 区分包与普通文件夹；`PaneViewController.reveal` 定位隐藏点文件时自动开启显示隐藏文件。
+- **测试**：
+  - 新增 `I-75` 回归断言（`ui-smoke` 253 项全绿），`pod-lint` / `grid-lint` / `test.sh` 全绿。
+
 ## [0.20.1] - 2026-11-28
 
 ### 修复：`⌘F` 搜索面板支持 `⌘↩` 快速跳转与结果表快捷键防主菜单拦截

@@ -222,10 +222,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         var picks: [URL: URL] = [:]     // 目录 → 该目录下第一个要选中的文件（目录自身=nil 落点）
         for url in urls {
             var isDir: ObjCBool = false
-            guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir) else { continue }
-            let directory = isDir.boolValue ? url : url.deletingLastPathComponent()
+            var st = stat()
+            let exists = FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir)
+                || lstat(url.path, &st) == 0
+            guard exists else { continue }
+            let isPackage = (try? url.resourceValues(forKeys: [.isPackageKey]))?.isPackage ?? false
+            let isPlainDir = isDir.boolValue && !isPackage
+            let directory = isPlainDir ? url : url.deletingLastPathComponent()
             if !dirOrder.contains(directory) { dirOrder.append(directory) }
-            if !isDir.boolValue, picks[directory] == nil { picks[directory] = url }
+            if !isPlainDir, picks[directory] == nil { picks[directory] = url }
         }
         for directory in dirOrder {
             let selecting = picks[directory]
