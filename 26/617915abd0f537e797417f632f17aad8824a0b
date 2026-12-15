@@ -1,0 +1,32 @@
+CHANGELOG.md
+  h_f33e46a035b77c 5-16
+Sources/NSpaceApp/AppDelegate.swift
+  h_f33e46a035b77c 225-231,233
+Sources/NSpaceApp/DirectoryViewModel.swift
+  h_f33e46a035b77c 225-230
+Sources/NSpaceApp/FileIconGridViewController.swift
+  h_f33e46a035b77c 673-681
+Sources/NSpaceApp/FileListViewController.swift
+  h_f33e46a035b77c 536-544
+Sources/NSpaceApp/PaneViewController.swift
+  h_f33e46a035b77c 903-908
+Sources/NSpaceApp/UISelfTest.swift
+  h_f33e46a035b77c 3740-3779
+Support/Info.plist
+  h_f33e46a035b77c 24-35
+VERSION
+  h_f33e46a035b77c 1
+scripts/ui-smoke.sh
+  h_f33e46a035b77c 315-317
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "26617915abd0f537e797417f632f17aad8824a0b",
+  "prompts": {},
+  "humans": {
+    "h_f33e46a035b77c": {
+      "author": "Sammy <caxapokrq+sammy@gmail.com>"
+    }
+  }
+}
